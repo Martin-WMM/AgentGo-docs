@@ -32,8 +32,14 @@ A resource is not automatically context. At task start, the module filters candi
 
 Changes need an explicit version or update time so an Execution can be associated with the configuration it used. Revoked, disabled, or credential-invalid resources fail closed during later loads and calls, returning recoverable errors to the orchestration layer. Deletion follows published retention and audit policies and never copies sensitive configuration into context or logs.
 
+## Database connections
+
+A database connection is a user-owned resource at `/api/v1/databaseConnections`. The supported engines are PostgreSQL, MySQL, MongoDB, and Elasticsearch. Each engine has its own connection client. Creating a connection starts by choosing the engine, then host, port, database name, username, and password. PostgreSQL and MySQL require a database name. Passwords are stored for later tests and are never returned; responses expose `passwordConfigured` instead. A blank password on update keeps the stored secret.
+
+`POST /test` checks the form before it is saved. When the body includes an id and omits the password, the stored password is used. The saved status changes only when the tested fields still match that row. `POST /{id}/test` checks the stored connection and records `CONNECTED` or `ERROR`. Success codes are 10300 through 10305. `DATASOURCE-001` is not found, `DATASOURCE-002` is invalid, `DATASOURCE-003` is a duplicate group and name, and `DATASOURCE-004` is a failed test.
+
 ## Batch deletion
 
-The resource list pages for workspaces, workspace files, models, MCP servers, A2A agents, and prompt templates delete the current selection in one request. The client posts `{ "ids": [1, 2] }` to `POST /api/v1/{resource}/batch-delete`. Workspace files post `{ "paths": ["1/notes.txt"] }` to `POST /api/v1/files/workspace/batch-delete`.
+The resource list pages for workspaces, workspace files, models, database connections, MCP servers, A2A agents, and prompt templates delete the current selection in one request. The client posts `{ "ids": [1, 2] }` to `POST /api/v1/{resource}/batch-delete`. Workspace files post `{ "paths": ["1/notes.txt"] }` to `POST /api/v1/files/workspace/batch-delete`.
 
 The call is all-or-nothing and returns HTTP 204. An empty list, more than 100 ids, a non-positive id, a missing or foreign id, an invalid path, or a workspace that still contains files rejects the request and deletes nothing. Ownership still comes only from the authenticated user. Duplicate ids are deleted once.
