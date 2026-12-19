@@ -10,7 +10,7 @@
       "@intlify/shared": ">=11.4.14",
       "@intlify/core-base": ">=11.4.14",
       "cross-spawn": "7.1.1",
-      "dompurify": ">=3.5.0",
+      "dompurify": "^3.5.1",
       "ws": ">=8.23.0"
     }
   },
